@@ -1,4 +1,4 @@
-window.LAB_VERSION='V1.1';
+window.LAB_VERSION='V1.2';
 window.LAB_MODULES=[
 {id:'harmony',num:'01',name:'和声与乐理',desc:'音阶、三和弦、七和弦、转位、Voicing、情绪试听与自由和弦创作。',file:'DD_harmony_lab.html'},
 {id:'ableton',num:'02',name:'Ableton 操作速查',desc:'Windows / Live 12 的常用操作、快捷键、收藏、搜索和自测。',file:'DD_Ableton_Quick_Reference.html'},
@@ -10,4 +10,4 @@ window.LAB_MODULES=[
 {id:'mix',num:'08',name:'混音与声音处理',desc:'EQ、压缩、声像、空间、侧链与动态。',plan:'增益结构、频率听辨、动态、空间层次与混音实战。'},
 {id:'references',num:'09',name:'参考曲与审美库',desc:'从 Alternative Hip-hop、UKG、Hyperpop 与实验电子作品学习。',plan:'参考曲结构、和声、律动、音色与制作思路拆解；整理个人审美笔记。'}
 ];
-window.LAB_RELEASES=[{date:'2026-12-10',version:'V1.1',title:'Wonder Music Lab 登录入口',desc:'统一品牌、增加轻量访问口令、记住登录状态、子页面检查、退出登录与 noindex。仅防止随意浏览，非安全认证。'},{date:'2026-12-10',version:'V1.0',title:'统一学习门户上线包',desc:'整合现有和声练习室与 Ableton 操作速查室；新增统一导航、独立打开入口、课程规划及更新日志。其他模块尚未制作。'}];
+window.LAB_RELEASES=[{date:'2026-12-10',version:'V1.2',title:'和声课程结构升级',desc:'七节正式课程与综合复习；知识讲解与互动练习分开，新增章节复习题并保留旧进度。'},{date:'2026-12-10',version:'V1.1',title:'Wonder Music Lab 登录入口',desc:'统一品牌、增加轻量访问口令、记住登录状态、子页面检查、退出登录与 noindex。仅防止随意浏览，非安全认证。'},{date:'2026-12-10',version:'V1.0',title:'统一学习门户上线包',desc:'整合现有和声练习室与 Ableton 操作速查室；新增统一导航、独立打开入口、课程规划及更新日志。其他模块尚未制作。'}];
