@@ -85,12 +85,36 @@ function paintFreePiano(){
  get("freePianoSelection").textContent=selectedKeys.length?"已选："+selectedKeys.map(label).join(" · "):"尚未选音";
  get("freePianoPlay").disabled=get("freePianoArp").disabled=!selectedKeys.length;
 }
-get("freePianoKeys").addEventListener("piano-note",e=>{const n=e.detail;selectedKeys=selectedKeys.includes(n)?selectedKeys.filter(p=>p!==n):[...selectedKeys,n].sort((a,b)=>a-b);paintFreePiano()});
+get("freePianoKeys").addEventListener("piano-note",e=>{const n=e.detail;keySequence.push(n);selectedKeys=selectedKeys.includes(n)?selectedKeys.filter(p=>p!==n):[...selectedKeys,n].sort((a,b)=>a-b);paintFreePiano()});
 get("freePianoPlay").onclick=()=>playNotes(selectedKeys);
 get("freePianoArp").onclick=()=>playNotes(selectedKeys,true);
-get("freePianoClear").onclick=()=>{stop();selectedKeys=[];paintFreePiano()};
+get("freePianoClear").onclick=()=>{stop();selectedKeys=[];keySequence=[];paintFreePiano()};
 get("freePianoStop").onclick=stop;
 paintFreePiano();
+
+
+const curriculum=window.WonderHarmonyCurriculum;
+if(!Array.isArray(curriculum)||curriculum.length!==lessons.length)throw Error("Curriculum missing");
+const escapeText=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function lessonContent(d,l){
+ return '<div class="course-overview"><div class="tag">QUICK REVIEW / 速记卡</div><h3>本节核心知识</h3><p><b>学习目标：</b>'+escapeText(d.goal)+' · '+escapeText(d.time)+'</p><ul>'+d.summary.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul></div><div class="deep-title"><div class="tag">FIRST LEARNING / 从零学起</div><h3>完整课程讲解</h3><p class="muted">按顺序阅读、推导、试听；熟悉后直接使用上方速记卡。</p></div>'+d.sections.map(([title,body])=>'<article class="deep-lesson"><h3>'+escapeText(title)+'</h3><p>'+escapeText(body)+'</p></article>').join("")+'<div class="deep-title"><div class="tag">LISTEN & COMPARE / 听觉实验</div><h3>原创 A/B 音乐示例</h3><p class="muted">两组使用相同教学音色和速度，先闭眼听，再看音符。</p></div>'+d.examples.map((e,i)=>'<article class="listen-example"><h3>'+escapeText(e.title)+'</h3><p>'+escapeText(e.why)+'</p><div class="row"><button type="button" data-example="'+i+'" data-side="a">▶ A</button><button type="button" data-example="'+i+'" data-side="b">▶ B</button><button type="button" data-example-stop>停止</button></div><details><summary>查看实际音符（科学音高）</summary><p>A：'+e.a.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p><p>B：'+e.b.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p></details></article>').join("")+'<details class="old-lesson"><summary>公式表、原有图表与补充速查</summary>'+l.knowledge+'</details><div class="course-tip"><b>本节编曲目标</b><p>'+escapeText(d.arr)+'</p><p><b>验收：</b>'+escapeText(d.rubric)+'</p></div>';
+}
+async function playExample(e,side){try{const t=await ready();e[side].forEach((ns,i)=>ns.forEach(n=>note(n,t+i*e.beat,e.beat*.88,ns.length===1?.13:.07)))}catch{alert("无法播放，请检查浏览器音频设置。")}}
+k.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-example-stop"))stop();if(b.dataset.example!==undefined)playExample(curriculum[current].examples[+b.dataset.example],b.dataset.side)});
+
+
+const drillPanel=document.createElement("section");drillPanel.innerHTML='<div class="tag">GUIDED PRACTICE / 分步练习</div><h2>独立弹奏 · 即时检查</h2><p class="muted">选择题目，在下方自由琴键点击作答；音阶按点击顺序检查，和弦按组成音与指定最低/最高音检查。</p><div class="row"><label>练习题 <select id="drillSelect"></select></label><button type="button" id="drillCheck" class="primary">检查答案</button><button type="button" id="drillReset">重新作答</button></div><p id="drillPrompt"></p><p id="drillStatus" aria-live="polite"></p>';
+keyPanel.before(drillPanel);
+let keySequence=[];
+function resetDrill(){selectedKeys=[];keySequence=[];paintFreePiano();get("drillStatus").textContent="";}
+function loadDrills(i){const s=get("drillSelect");s.replaceChildren();curriculum[i].drill.forEach((d,j)=>s.add(new Option("练习 "+(j+1),j)));showDrill()}
+function showDrill(){const d=curriculum[current].drill[+get("drillSelect").value];get("drillPrompt").textContent=d.q;resetDrill()}
+get("drillSelect").onchange=showDrill;get("drillReset").onclick=resetDrill;
+get("drillCheck").onclick=()=>{const d=curriculum[current].drill[+get("drillSelect").value],mod=n=>(n%12+12)%12;let correct=false,msg="";
+ if(d.seq){correct=keySequence.length===d.seq.length&&keySequence.every((n,i)=>n===d.seq[i]);msg=correct?"正确！音高与顺序都符合要求。":"已点击 "+keySequence.length+" 个音；请检查起点、半音距离及顺序，重新作答可清空记录。"}
+ else{const a=[...new Set(selectedKeys.map(mod))],expected=d.pcs;const missing=expected.filter(n=>!a.includes(n)),extra=a.filter(n=>!expected.includes(n));const low=selectedKeys[0],high=selectedKeys[selectedKeys.length-1];correct=!missing.length&&!extra.length&&(d.bass===undefined||mod(low)===d.bass)&&(d.bassMidi===undefined||low===d.bassMidi)&&(d.top===undefined||mod(high)===d.top);msg=correct?"正确！组成音和指定音区条件均符合要求。":(missing.length?"缺少 "+missing.length+" 种组成音；":"")+(extra.length?"多了 "+extra.length+" 种音；":"")+(d.bass!==undefined&&mod(low)!==d.bass?"最低音不符合要求；":"")+(d.bassMidi!==undefined&&low!==d.bassMidi?"最低音八度不符合要求；":"")+(d.top!==undefined&&mod(high)!==d.top?"最高音不符合要求；":"")+"再试一次。"}
+ get("drillStatus").textContent=msg;get("drillStatus").style.color=correct?"var(--accent)":"var(--ink)";
+};
 
 const quizItems=Array.from(quizBox.children);
 let current=0,mode="knowledge",stage="course";
@@ -114,8 +138,8 @@ function render(){
  get("course-title").textContent=l.title;get("course-sub").textContent=l.sub;
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  
- k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=l.knowledge;
- get("course-task").textContent=pianoTasks[current];embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=2.0&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
+ k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=lessonContent(curriculum[current],l);
+ get("course-task").textContent=pianoTasks[current];if(old!==current||!render.initialized)loadDrills(current);embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=2.1&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
  tools.forEach((s,i)=>{s.hidden=stage!=="piano"||!(l.tools.includes(i)||i===5)});
  controls.hidden=stage!=="piano"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
