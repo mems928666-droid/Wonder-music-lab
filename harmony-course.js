@@ -43,7 +43,7 @@ intro.forEach(el=>el.hidden=true);
 const h=main.querySelector(":scope > h1");h.textContent="和声与乐理";
 const tag=main.querySelector(".tag");tag.textContent="WONDER MUSIC LAB / HARMONY";
 const root=document.createElement("div");root.className="course-layout";
-root.innerHTML='<nav class="course-nav" aria-label="和声课程目录"><div class="course-nav-title">课程目录 <span>01–08</span></div><div id="course-list"></div></nav><div class="course-work"><div class="course-heading"><div class="tag" id="course-kicker"></div><h2 id="course-title"></h2><p class="muted" id="course-sub"></p><div class="course-tabs" role="tablist" aria-label="学习模式"><button type="button" role="tab" data-mode="knowledge">知识讲解</button><button type="button" role="tab" data-mode="practice">互动练习</button></div></div><section id="course-knowledge" class="course-knowledge"></section><div id="course-practice" hidden><section class="course-task"><div class="tag">YOUR TASK / 实操</div><p id="course-task"></p></section><div id="course-controls" hidden></div><div id="course-tools"></div></div><div class="course-footer"><button type="button" id="course-prev">← 上一节</button><button type="button" class="primary" id="course-next">进入互动练习 →</button></div></div>';
+root.innerHTML='<nav class="course-nav" aria-label="和声课程目录"><div class="course-nav-title">课程目录 <span>01–08</span></div><div id="course-list"></div></nav><div class="course-work"><div class="course-heading"><div class="tag" id="course-kicker"></div><h2 id="course-title"></h2><p class="muted" id="course-sub"></p></div><section id="course-knowledge" class="course-knowledge"></section><div id="course-practice" hidden><section class="course-task"><div class="tag">YOUR TASK / 琴键练习</div><p id="course-task"></p></section><div id="course-controls" hidden></div><div id="course-tools"></div></div><div class="course-footer"><button type="button" id="course-prev">← 上一节</button><button type="button" class="primary" id="course-next">进入本节钢琴练习 →</button></div></div>';
 const tabs=document.createElement("div");tabs.className="chapter-mode-tabs";tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","本节课程学习阶段");tabs.innerHTML='<button role="tab" data-stage="course">课程讲解</button><button role="tab" data-stage="piano">钢琴练习</button><button role="tab" data-stage="arrangement">编曲实操</button>';h.after(tabs);tabs.after(root);
 const get=id=>document.getElementById(id),list=get("course-list"),work=get("course-tools"),quiz=tools[5];
 tools.forEach((s,i)=>{s.dataset.tool=String(i);work.append(s);s.hidden=true});
@@ -54,7 +54,7 @@ const bpmRow=bpm.closest(".row"),bassLabel=bass.closest("label");
 controls.className="course-shared row";controls.append(bpmRow,bassLabel);
 const prev=get("course-prev"),next=get("course-next"),k=get("course-knowledge"),p=get("course-practice");
 const quizBox=get("quiz");
-const homework=document.createElement("section");homework.innerHTML='<div class="tag">PIANO ROLL / 作业</div><h2>在钢琴卷帘里写出答案</h2><p>从空白 MIDI 网格开始，独立写和弦、试听并提交老师检查。</p><a id="course-homework-link" target="_top" class="primary" style="display:inline-block;text-decoration:none" href="index.html#homework">打开和声作业工作台 →</a>';work.before(homework);homework.remove();const embedded=document.createElement("div");embedded.id="chapter-editor";embedded.hidden=true;embedded.innerHTML='<iframe title="本节课程钢琴卷帘" allow="autoplay; clipboard-write" style="width:100%;height:1450px;border:0;display:block"></iframe>';p.after(embedded);const editor=embedded.querySelector("iframe");let editorRoute="";
+const embedded=document.createElement("div");embedded.id="chapter-editor";embedded.hidden=true;embedded.innerHTML='<iframe title="本节课程钢琴卷帘" allow="autoplay; clipboard-write" style="width:100%;height:1450px;border:0;display:block"></iframe>';p.after(embedded);const editor=embedded.querySelector("iframe");let editorRoute="";
 // Extend quiz without changing original card IDs or saved progress.
 extra.forEach((q,j)=>{
  const i=15+j;qs.push(q);
@@ -66,6 +66,32 @@ extra.forEach((q,j)=>{
  c.onchange=()=>{done=c.checked?[...new Set([...done,i])]:done.filter(x=>x!==i);save();refreshNav()};
  quizBox.append(div);
 });
+
+const pianoTasks=[
+"用琴键逐音弹出 C 自然大调与 A 自然小调，再换一个主音试试。先自己弹，再用音阶工具核对。",
+"用琴键选出 C、Dm、Em、F 三和弦的组成音，分别同时试听，再用和弦实验室检查。",
+"先弹 C 原位、C/E、C/G，再比较 Fmaj7 的四种排列。听最低音和最高音的变化。",
+"先独立弹 Fmaj7、Dm7、G7、Am(maj7)，听第三音和第七音的变化，再用和弦工具核对。",
+"比较 Cadd9、Cmaj9、Am9、Fsus4。选出组成音，先同时试听，再逐音核对。",
+"逐个弹奏 C、F、G7、C，比较回归感；再试听循环和声示例，注意共同音。",
+"让 E 保持为最高音，分别尝试 C、Am、Em、Fmaj7，感受同一旋律音的不同和声色彩。",
+"随机选几个学过的和弦，先不看答案在琴键上弹奏，再完成综合复习。"];
+const keyPanel=document.createElement("section");
+keyPanel.innerHTML='<div class="tag">PLAY / 琴键弹奏</div><h2>自己弹奏 · 自由选音</h2><p class="muted">点击黑白琴键发声并选中音符；再次点击取消。选好多个音后可同时弹奏或依次弹奏。中央 C = C4（Ableton 中为 C3）。</p><div id="freePianoKeys" class="keyboard"></div><p id="freePianoSelection" aria-live="polite"></p><div class="row"><button type="button" id="freePianoPlay" class="primary">▶ 同时弹奏</button><button type="button" id="freePianoArp">▶ 逐音弹奏</button><button type="button" id="freePianoClear">清空选音</button><button type="button" id="freePianoStop">停止</button></div>';
+work.before(keyPanel);
+let selectedKeys=[];
+function paintFreePiano(){
+ keyboard("freePianoKeys",selectedKeys,48,84);
+ get("freePianoSelection").textContent=selectedKeys.length?"已选："+selectedKeys.map(label).join(" · "):"尚未选音";
+ get("freePianoPlay").disabled=get("freePianoArp").disabled=!selectedKeys.length;
+}
+get("freePianoKeys").addEventListener("piano-note",e=>{const n=e.detail;selectedKeys=selectedKeys.includes(n)?selectedKeys.filter(p=>p!==n):[...selectedKeys,n].sort((a,b)=>a-b);paintFreePiano()});
+get("freePianoPlay").onclick=()=>playNotes(selectedKeys);
+get("freePianoArp").onclick=()=>playNotes(selectedKeys,true);
+get("freePianoClear").onclick=()=>{stop();selectedKeys=[];paintFreePiano()};
+get("freePianoStop").onclick=stop;
+paintFreePiano();
+
 const quizItems=Array.from(quizBox.children);
 let current=0,mode="knowledge",stage="course";
 function refreshNav(){
@@ -79,26 +105,26 @@ lessons.forEach((l,i)=>{
  b.innerHTML='<span class="course-num">'+String(i+1).padStart(2,"0")+'</span><span class="course-name"></span><span class="course-count"></span>';
  b.querySelector(".course-name").textContent=l.title;b.onclick=()=>navigate(i,mode);list.append(b);
 });
-function readRoute(){const m=location.hash.match(/^#lesson-([1-8])\/(knowledge|practice|piano|arrangement)$/);return m?[Number(m[1])-1,m[2]]:[0,"knowledge"]}
+function readRoute(){const m=location.hash.match(/^#lesson-([1-8])\/(knowledge|practice|piano|arrangement)$/);return m?[Number(m[1])-1,m[2]==="practice"?"piano":m[2]]:[0,"knowledge"]}
 function navigate(i,m){const hash="#lesson-"+(i+1)+"/"+m;if(location.hash===hash){render();return}location.hash=hash}
 function render(){
- const old=current;[current,mode]=readRoute();stage=["piano","arrangement"].includes(mode)?mode:"course";const l=lessons[current];tabs.querySelectorAll("[data-stage]").forEach(b=>{const active=b.dataset.stage===stage;b.classList.toggle("on",active);b.setAttribute("aria-selected",String(active))});root.querySelector(".course-tabs").hidden=stage!=="course";
+ const old=current;[current,mode]=readRoute();if(old!==current){selectedKeys=[];paintFreePiano()}stage=["piano","arrangement"].includes(mode)?mode:"course";const l=lessons[current];tabs.querySelectorAll("[data-stage]").forEach(b=>{const active=b.dataset.stage===stage;b.classList.toggle("on",active);b.setAttribute("aria-selected",String(active))});
  if(typeof stop==="function")stop();
  get("course-kicker").textContent="LESSON "+String(current+1).padStart(2,"0")+" / 08";
  get("course-title").textContent=l.title;get("course-sub").textContent=l.sub;
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
- root.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
- k.hidden=mode!=="knowledge";p.hidden=mode!=="practice";k.innerHTML=l.knowledge;
- get("course-task").textContent=l.task;embedded.hidden=stage==="course";const url=stage==="course"?"":"piano-homework.html?v=1.8&embed=1&chapter="+(current+1)+"&mode="+stage;if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
- tools.forEach((s,i)=>{s.hidden=mode!=="practice"||!(l.tools.includes(i)||i===5)});
- controls.hidden=mode!=="practice"||!(l.tools.includes(3)||l.tools.includes(4));
+ 
+ k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=l.knowledge;
+ get("course-task").textContent=pianoTasks[current];embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=1.9&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
+ tools.forEach((s,i)=>{s.hidden=stage!=="piano"||!(l.tools.includes(i)||i===5)});
+ controls.hidden=stage!=="piano"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
  quizItems.forEach((el,i)=>el.hidden=!l.quiz.includes(i));
  if((old!==current||!render.initialized)&&l.preset){get("type").value=l.preset;chord(true)}
  prev.disabled=current===0;next.textContent=stage==="piano"?"进入本节编曲实操 →":stage==="arrangement"?(current===7?"返回第一节 →":"下一节课程 →"):mode==="knowledge"?"进入本节钢琴练习 →":"进入本节钢琴练习 →";
  refreshNav();render.initialized=true;
 }
-root.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>navigate(current,b.dataset.mode));
+
 tabs.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>navigate(current,b.dataset.stage==="course"?"knowledge":b.dataset.stage));prev.onclick=()=>{if(current>0)navigate(current-1,mode)};
 next.onclick=()=>stage==="piano"?navigate(current,"arrangement"):stage==="arrangement"?navigate((current+1)%lessons.length,"knowledge"):navigate(current,"piano");
 quizBox.addEventListener("change",refreshNav);
