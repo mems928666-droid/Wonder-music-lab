@@ -89,7 +89,7 @@ function render(){
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  root.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
  k.hidden=mode!=="knowledge";p.hidden=mode!=="practice";k.innerHTML=l.knowledge;
- get("course-task").textContent=l.task;const hw=["scale","triad","inversion","seventh","extension","progression","free","free"][current];const link=get("course-homework-link");link.href="piano-homework.html?task="+hw;link.target="_top";homework.hidden=mode!=="practice";
+ get("course-task").textContent=l.task;const hw=["scale","triad","inversion","seventh","extension","progression","free","free"][current];const link=get("course-homework-link");link.href="index.html#harmony/"+(["progression","free"].includes(hw)?"arrangement":"piano")+"/"+hw;link.target="_top";homework.hidden=mode!=="practice";
  tools.forEach((s,i)=>{s.hidden=mode!=="practice"||!(l.tools.includes(i)||i===5)});
  controls.hidden=mode!=="practice"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
