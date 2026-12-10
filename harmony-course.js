@@ -96,12 +96,32 @@ paintFreePiano();
 const curriculum=window.WonderHarmonyCurriculum;
 if(!Array.isArray(curriculum)||curriculum.length!==lessons.length)throw Error("Curriculum missing");
 const escapeText=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-function lessonContent(d,l){
- return '<div class="course-overview"><div class="tag">QUICK REVIEW / 速记卡</div><h3>本节核心知识</h3><p><b>学习目标：</b>'+escapeText(d.goal)+' · '+escapeText(d.time)+'</p><ul>'+d.summary.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul></div><div class="deep-title"><div class="tag">FIRST LEARNING / 从零学起</div><h3>完整课程讲解</h3><p class="muted">按顺序阅读、推导、试听；熟悉后直接使用上方速记卡。</p></div>'+d.sections.map(([title,body])=>'<article class="deep-lesson"><h3>'+escapeText(title)+'</h3><p>'+escapeText(body)+'</p></article>').join("")+'<div class="deep-title"><div class="tag">LISTEN & COMPARE / 听觉实验</div><h3>原创 A/B 音乐示例</h3><p class="muted">两组使用相同教学音色和速度，先闭眼听，再看音符。</p></div>'+d.examples.map((e,i)=>'<article class="listen-example"><h3>'+escapeText(e.title)+'</h3><p>'+escapeText(e.why)+'</p><div class="row"><button type="button" data-example="'+i+'" data-side="a">▶ A</button><button type="button" data-example="'+i+'" data-side="b">▶ B</button><button type="button" data-example-stop>停止</button></div><details><summary>查看实际音符（科学音高）</summary><p>A：'+e.a.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p><p>B：'+e.b.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p></details></article>').join("")+'<details class="old-lesson"><summary>公式表、原有图表与补充速查</summary>'+l.knowledge+'</details><div class="course-tip"><b>本节编曲目标</b><p>'+escapeText(d.arr)+'</p><p><b>验收：</b>'+escapeText(d.rubric)+'</p></div>';
-}
-async function playExample(e,side){try{const t=await ready();e[side].forEach((ns,i)=>ns.forEach(n=>note(n,t+i*e.beat,e.beat*.88,ns.length===1?.13:.07)))}catch{alert("无法播放，请检查浏览器音频设置。")}}
-k.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-example-stop"))stop();if(b.dataset.example!==undefined)playExample(curriculum[current].examples[+b.dataset.example],b.dataset.side)});
 
+const visuals=window.WonderLessonVisuals;
+if(!Array.isArray(visuals)||visuals.length!==curriculum.length)throw Error("Visual lessons missing");
+const exampleAt=[[1,3,4],[1,1,4],[0,3,4],[1,1,3],[1,2,2],[1,4],[1,0],[2]];
+const toolAt=[{0:2},{1:2},{1:1,2:3},{1:2},{1:1},{3:3},{4:2},{0:0,1:1}];
+function exampleMarkup(e,i){
+ return '<div class="inline-listen"><div class="tag">A/B 听觉实验</div><h4>'+escapeText(e.title)+'</h4><p>'+escapeText(e.why)+'</p><div class="row"><button type="button" data-example="'+i+'" data-side="a">▶ A</button><button type="button" data-example="'+i+'" data-side="b">▶ B</button><button type="button" data-example-stop>停止</button></div><details><summary>查看实际音符（科学音高）</summary><p>A：'+e.a.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p><p>B：'+e.b.map(ns=>ns.map(label).join(" · ")).join(" → ")+'</p></details></div>';
+}
+function visualMarkup(v,i){
+ let inner="";
+ if(v.notes){inner='<div class="row visual-choices">'+v.notes.map((ns,j)=>'<button type="button" data-visual="'+i+'" data-choice="'+j+'" class="'+(j===0?'on':'')+'">'+String.fromCharCode(65+j)+' · '+ns.map(label).join(" ")+'</button>').join("")+'</div><div class="keyboard visual-keys" id="lesson-keys-'+i+'"></div><div class="row"><button type="button" data-visual-play="'+i+'" data-arp="0">▶ 同时弹奏</button><button type="button" data-visual-play="'+i+'" data-arp="1">▶ 逐音弹奏</button><button type="button" data-example-stop>停止</button></div>'}
+ else if(v.rows){inner='<div class="visual-table"><table><thead><tr>'+v.rows[0].map(x=>'<th>'+escapeText(x)+'</th>').join("")+'</tr></thead><tbody>'+v.rows.slice(1).map(r=>'<tr>'+r.map(x=>'<td>'+escapeText(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'}
+ else if(v.items){inner='<div class="visual-flow">'+v.items.map((x,j)=>'<div class="visual-node"><small>'+String(j+1).padStart(2,"0")+'</small><b>'+escapeText(x)+'</b></div>'+(j<v.items.length-1?'<span aria-hidden="true" class="visual-arrow">→</span>':'')).join("")+'</div>'}
+ if(current===5&&i===2)inner+='<div class="row"><button data-rhythm="long">▶ 长音</button><button data-rhythm="off">▶ 反拍</button><button data-example-stop>停止</button></div>';
+ return '<div class="lesson-visual"><div class="tag">图解 / 动手听</div><h4>'+escapeText(v.title)+'</h4>'+inner+'<p class="muted">'+escapeText(v.tip)+'</p></div>';
+}
+function lessonContent(d,l){
+ const figures=visuals[current];
+ return '<div class="course-overview"><div class="tag">QUICK REVIEW / 速记卡</div><h3>本节核心知识</h3><p><b>学习目标：</b>'+escapeText(d.goal)+' · '+escapeText(d.time)+'</p><ul>'+d.summary.map(x=>'<li>'+escapeText(x)+'</li>').join("")+'</ul></div><div class="reference-tables"><div class="tag">FORMULA / 公式速查</div>'+l.knowledge+'</div><div class="deep-title"><div class="tag">FIRST LEARNING / 从零学起</div><h3>完整课程讲解</h3><p class="muted">每个知识点都配有图解、示范或制作流程。看到琴键可以点击发声，听完再继续。</p></div><div class="lesson-jumps">'+d.sections.map(([title],i)=>'<button type="button" data-jump="'+i+'">'+escapeText(title)+'</button>').join("")+'</div>'+d.sections.map(([title,body],i)=>'<article class="deep-lesson" id="deep-'+i+'"><h3>'+escapeText(title)+'</h3><p>'+escapeText(body)+'</p>'+visualMarkup(figures[i],i)+d.examples.map((e,j)=>exampleAt[current][j]===i?exampleMarkup(e,j):"").join("")+Object.entries(toolAt[current]).filter(([n,j])=>j===i).map(([n])=>'<div class="lesson-tool-slot" data-tool-slot="'+n+'"></div>').join("")+'</article>').join("")+'<div class="course-tip"><b>本节编曲目标</b><p>'+escapeText(d.arr)+'</p><p><b>验收：</b>'+escapeText(d.rubric)+'</p></div>';
+}
+let visualChoice={};
+function showVisual(i,j){const v=visuals[current][i],ns=v.notes[j];visualChoice[i]=j;const lo=Math.floor(Math.min(...v.notes.flat())/12)*12,hi=Math.max(lo+24,Math.ceil((Math.max(...v.notes.flat())+1)/12)*12-1);keyboard("lesson-keys-"+i,ns,lo,hi);k.querySelectorAll('[data-visual="'+i+'"]').forEach(b=>b.classList.toggle("on",+b.dataset.choice===j))}
+function prepareVisuals(){visualChoice={};visuals[current].forEach((v,i)=>{if(v.notes)showVisual(i,0)})}
+async function playExample(e,side){try{const t=await ready();e[side].forEach((ns,i)=>ns.forEach(n=>note(n,t+i*e.beat,e.beat*.88,ns.length===1?.13:.07)))}catch{alert("无法播放，请检查浏览器音频设置。")}}
+async function playRhythm(off){try{const t=await ready(),b=.45,ns=[53,57,60,64];for(let bar=0;bar<2;bar++){const base=t+bar*4*b;note(41,base,3.9*b,.1);if(off){for(let j=0;j<4;j++)ns.forEach(n=>note(n,base+(j+.5)*b,.30*b,.07))}else ns.forEach(n=>note(n,base,3.8*b,.07))}}catch{alert("无法播放，请检查浏览器音频设置。")}}
+k.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-example-stop"))stop();if(b.dataset.example!==undefined)playExample(curriculum[current].examples[+b.dataset.example],b.dataset.side);if(b.dataset.visual!==undefined){const i=+b.dataset.visual,j=+b.dataset.choice;showVisual(i,j);playNotes(visuals[current][i].notes[j],!!visuals[current][i].arp)}if(b.dataset.visualPlay!==undefined){const i=+b.dataset.visualPlay;playNotes(visuals[current][i].notes[visualChoice[i]||0],b.dataset.arp==="1")}if(b.dataset.jump!==undefined)get("deep-"+b.dataset.jump).scrollIntoView({block:"start",behavior:"smooth"});if(b.dataset.rhythm)playRhythm(b.dataset.rhythm==="off")});
 
 const drillPanel=document.createElement("section");drillPanel.innerHTML='<div class="tag">GUIDED PRACTICE / 分步练习</div><h2>独立弹奏 · 即时检查</h2><p class="muted">选择题目，在下方自由琴键点击作答；音阶按点击顺序检查，和弦按组成音与指定最低/最高音检查。</p><div class="row"><label>练习题 <select id="drillSelect"></select></label><button type="button" id="drillCheck" class="primary">检查答案</button><button type="button" id="drillReset">重新作答</button></div><p id="drillPrompt"></p><p id="drillStatus" aria-live="polite"></p>';
 keyPanel.before(drillPanel);
@@ -138,10 +158,10 @@ function render(){
  get("course-title").textContent=l.title;get("course-sub").textContent=l.sub;
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  
- k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=lessonContent(curriculum[current],l);
- get("course-task").textContent=pianoTasks[current];if(old!==current||!render.initialized)loadDrills(current);embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=2.1&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
- tools.forEach((s,i)=>{s.hidden=stage!=="piano"||!(l.tools.includes(i)||i===5)});
- controls.hidden=stage!=="piano"||!(l.tools.includes(3)||l.tools.includes(4));
+ tools.forEach(s=>work.append(s));p.insertBefore(controls,work);k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=stage==="course"?lessonContent(curriculum[current],l):"";if(stage==="course"){prepareVisuals();Object.entries(toolAt[current]).forEach(([n])=>{const slot=k.querySelector('[data-tool-slot="'+n+'"]');if(slot)slot.append(tools[+n])});if(current===5||current===6){const slot=k.querySelector(".lesson-tool-slot");if(slot)slot.prepend(controls)}}
+ get("course-task").textContent=pianoTasks[current];if(old!==current||!render.initialized)loadDrills(current);embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=2.2&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
+ tools.forEach((s,i)=>{s.hidden=stage==="course"?!Object.hasOwn(toolAt[current],i):stage!=="piano"||!(l.tools.includes(i)||i===5)});
+ controls.hidden=stage==="course"?!(current===5||current===6):stage!=="piano"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
  quizItems.forEach((el,i)=>el.hidden=!l.quiz.includes(i));
  if((old!==current||!render.initialized)&&l.preset){get("type").value=l.preset;chord(true)}
