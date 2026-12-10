@@ -1,0 +1,13 @@
+window.LAB_VERSION='V1.0';
+window.LAB_MODULES=[
+{id:'harmony',num:'01',name:'和声与乐理',desc:'音阶、三和弦、七和弦、转位、Voicing、情绪试听与自由和弦创作。',file:'DD_harmony_lab.html'},
+{id:'ableton',num:'02',name:'Ableton 操作速查',desc:'Windows / Live 12 的常用操作、快捷键、收藏、搜索和自测。',file:'DD_Ableton_Quick_Reference.html'},
+{id:'drums',num:'03',name:'鼓组与 Groove',desc:'从 Kick、Snare、Hi-hat 到 UKG、Bounce 与电子节奏。',plan:'鼓组音色选择、节拍网格、切分、Swing、Velocity、鼓组循环实操。'},
+{id:'bass',num:'04',name:'Bassline 设计',desc:'根音、低频律动、和声与 Bass 的关系。',plan:'根音与转位、Sub Bass、节奏设计、与 Kick 和人声的配合。'},
+{id:'synth',num:'05',name:'合成器与音色',desc:'振荡器、ADSR、滤波、LFO、Wavetable 与 Serum。',plan:'合成器信号流、基本波形、包络、调制、原创音色设计。'},
+{id:'sampling',num:'06',name:'采样与实验制作',desc:'Vocal Chop、切片、重采样与有机声音素材。',plan:'Simpler、切片、Warp、音高与节奏处理、实验采样。'},
+{id:'arrangement',num:'07',name:'编曲与段落结构',desc:'把四或八小节 Loop 发展为有起伏的完整歌曲。',plan:'Intro、Verse、Hook、Transition、能量曲线、动机发展。'},
+{id:'mix',num:'08',name:'混音与声音处理',desc:'EQ、压缩、声像、空间、侧链与动态。',plan:'增益结构、频率听辨、动态、空间层次与混音实战。'},
+{id:'references',num:'09',name:'参考曲与审美库',desc:'从 Alternative Hip-hop、UKG、Hyperpop 与实验电子作品学习。',plan:'参考曲结构、和声、律动、音色与制作思路拆解；整理个人审美笔记。'}
+];
+window.LAB_RELEASES=[{date:'2026-12-10',version:'V1.0',title:'统一学习门户上线包',desc:'整合现有和声练习室与 Ableton 操作速查室；新增统一导航、独立打开入口、课程规划及更新日志。其他模块尚未制作。'}];
