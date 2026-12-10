@@ -115,7 +115,7 @@ function render(){
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  
  k.hidden=stage!=="course";p.hidden=stage!=="piano";k.innerHTML=l.knowledge;
- get("course-task").textContent=pianoTasks[current];embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=1.9&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
+ get("course-task").textContent=pianoTasks[current];embedded.hidden=stage!=="arrangement";const url=stage==="arrangement"?"piano-homework.html?v=2.0&embed=1&chapter="+(current+1)+"&mode=arrangement":"";if(url!==editorRoute){editorRoute=url;if(url)editor.src=url;else editor.removeAttribute("src")}
  tools.forEach((s,i)=>{s.hidden=stage!=="piano"||!(l.tools.includes(i)||i===5)});
  controls.hidden=stage!=="piano"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
