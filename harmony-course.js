@@ -54,6 +54,7 @@ const bpmRow=bpm.closest(".row"),bassLabel=bass.closest("label");
 controls.className="course-shared row";controls.append(bpmRow,bassLabel);
 const prev=get("course-prev"),next=get("course-next"),k=get("course-knowledge"),p=get("course-practice");
 const quizBox=get("quiz");
+const homework=document.createElement("section");homework.innerHTML='<div class="tag">PIANO ROLL / 作业</div><h2>在钢琴卷帘里写出答案</h2><p>从空白 MIDI 网格开始，独立写和弦、试听并提交老师检查。</p><a id="course-homework-link" target="_top" class="primary" style="display:inline-block;text-decoration:none" href="index.html#homework">打开和声作业工作台 →</a>';work.before(homework);
 // Extend quiz without changing original card IDs or saved progress.
 extra.forEach((q,j)=>{
  const i=15+j;qs.push(q);
@@ -88,7 +89,7 @@ function render(){
  Array.from(list.children).forEach((b,i)=>{b.classList.toggle("active",i===current);if(i===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  root.querySelectorAll("[data-mode]").forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle("on",on);b.setAttribute("aria-selected",String(on))});
  k.hidden=mode!=="knowledge";p.hidden=mode!=="practice";k.innerHTML=l.knowledge;
- get("course-task").textContent=l.task;
+ get("course-task").textContent=l.task;const hw=["scale","triad","inversion","seventh","extension","progression","free","free"][current];const link=get("course-homework-link");link.href="piano-homework.html?task="+hw;link.target="_top";homework.hidden=mode!=="practice";
  tools.forEach((s,i)=>{s.hidden=mode!=="practice"||!(l.tools.includes(i)||i===5)});
  controls.hidden=mode!=="practice"||!(l.tools.includes(3)||l.tools.includes(4));
  quiz.querySelector("h2").textContent=current===7?"全部复习题":"本节复习";
