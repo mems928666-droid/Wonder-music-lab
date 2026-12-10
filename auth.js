@@ -1,7 +1,7 @@
 /* Convenience gate only. Public GitHub Pages is not private storage. */
 (function(){
 "use strict";
-const KEY="wonder-lab-access-v1",OUT="wonder-lab-logout-v1",TOKEN="wonder-v1-20261210-2",HASH="d6e1605b476fb077c7d98a71ca8dae666348bb701c71864910b2928dcb338d7b";
+const KEY="wonder-lab-access-v1",OUT="wonder-lab-logout-v1",TOKEN="wonder-v1-20261210-4",HASH="4861c04969802429541f0956027697b21da9e7144e8681c5ddefe33689cdf638";
 const base=new URL("./",document.currentScript.src);
 const pages=new Set(["index.html","DD_harmony_lab.html","DD_Ableton_Quick_Reference.html"]);
 const read=(store,key)=>{try{return window[store].getItem(key)}catch{return null}};
