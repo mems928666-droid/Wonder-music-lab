@@ -1,4 +1,6 @@
 import "./vocal-engine.js?v=2";
+import "./vocal-timing.js?v=1";
+const T=self.WonderTiming;
 const V=self.WonderVocal;
 const moduleURL="https://esm.sh/@spotify/basic-pitch@1.0.1?bundle";
 const modelURL="https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/model.json";
@@ -23,9 +25,9 @@ async function basic(x,rate,mode,sensitivity){
  }finally{try{(await model.model).dispose()}catch{}}
 }
 self.onmessage=async e=>{
- const {x,rate,mode="clean",sensitivity=65,engine="auto"}=e.data;
+ const {x,rate,mode="detail",sensitivity=85,engine="auto"}=e.data;
  try{
-  if(engine!=="local"){try{const notes=await basic(x,rate,mode,sensitivity);if(notes.length){self.postMessage({notes,engine:"Basic Pitch + 人声后处理"});return}throw Error("模型未找到稳定音符")}catch(err){progress("Basic Pitch 不可用，正在切换本地音高 / 起音算法…");const notes=V.vocalLocal(x,rate,mode,sensitivity);self.postMessage({notes,engine:"本地智能算法（模型备用）",fallback:String(err.message||err)});return}}
-  progress("正在分析音高、起音及滑音…");self.postMessage({notes:V.vocalLocal(x,rate,mode,sensitivity),engine:"本地智能算法"});
+  if(engine!=="local"){try{const notes=await basic(x,rate,mode,sensitivity);if(notes.length){self.postMessage({notes,engine:"Basic Pitch + 人声后处理"});return}throw Error("模型未找到稳定音符")}catch(err){progress("Basic Pitch 不可用，正在切换本地音高 / 起音算法…");const notes=T.transcribe(x,rate,mode,sensitivity);self.postMessage({notes,engine:"高精度本地算法（模型备用）",fallback:String(err.message||err)});return}}
+  progress("正在分析音高、起音及滑音…");self.postMessage({notes:T.transcribe(x,rate,mode,sensitivity),engine:"高精度本地算法"});
  }catch(err){self.postMessage({error:err.message||String(err)})}
 };
