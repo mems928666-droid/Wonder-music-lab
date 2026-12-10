@@ -81,7 +81,7 @@ keyPanel.innerHTML='<div class="tag">PLAY / 琴键弹奏</div><h2>自己弹奏 �
 work.before(keyPanel);
 let selectedKeys=[];
 function paintFreePiano(){
- keyboard("freePianoKeys",selectedKeys,48,84);
+ keyboard("freePianoKeys",selectedKeys,36,84);
  get("freePianoSelection").textContent=selectedKeys.length?"已选："+selectedKeys.map(label).join(" · "):"尚未选音";
  get("freePianoPlay").disabled=get("freePianoArp").disabled=!selectedKeys.length;
 }
