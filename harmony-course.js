@@ -145,10 +145,24 @@ drillPanel.before(favPanel);
 const favButton=document.createElement("button");favButton.type="button";get("drillReset").after(favButton);
 function favId(){return current+":"+get("drillSelect").value}
 function validFav(){return fav.filter(id=>{const [i,j]=id.split(":").map(Number);return Number.isInteger(i)&&Number.isInteger(j)&&!!curriculum[i]?.drill[j]})}
-function paintFav(){const scope=get("favScope"),old=scope.value;scope.replaceChildren(new Option("全部钢琴收藏题（"+validFav().length+"）","all"));lessons.forEach((l,i)=>scope.add(new Option("第"+(i+1)+"节 · "+l.title+"（"+validFav().filter(x=>x.startsWith(i+":")).length+"）",String(i))));scope.value=old||"all";favButton.textContent=fav.includes(favId())?"★ 已收藏":"☆ 收藏本题";favButton.setAttribute("aria-pressed",String(fav.includes(favId())));get("favProgress").textContent=session?"收藏练习 "+(position+1)+" / "+queue.length:"选择全部或指定小节的收藏题";get("favPrev").disabled=!session||position===0;get("favNext").disabled=!session||position>=queue.length-1;get("favEnd").disabled=!session;get("favStart").disabled=!validFav().length}
+function paintFav(){const scope=get("favScope"),old=scope.value;scope.replaceChildren(new Option("全部钢琴收藏题（"+validFav().length+"）","all"));lessons.forEach((l,i)=>scope.add(new Option("第"+(i+1)+"节 · "+l.title+"（"+validFav().filter(x=>x.startsWith(i+":")).length+"）",String(i))));Object.entries(folders).forEach(([n,ids])=>scope.add(new Option(n+"（"+ids.filter(x=>fav.includes(x)).length+"）","folder:"+n)));scope.value=Array.from(scope.options).some(o=>o.value===old)?old:"all";favButton.textContent=fav.includes(favId())?"★ 已收藏":"☆ 收藏本题";favButton.setAttribute("aria-pressed",String(fav.includes(favId())));get("favProgress").textContent=session?"收藏练习 "+(position+1)+" / "+queue.length:"选择全部或指定小节的收藏题";get("favPrev").disabled=!session||position===0;get("favNext").disabled=!session||position>=queue.length-1;get("favEnd").disabled=!session;get("favStart").disabled=!validFav().length}
 favButton.onclick=()=>{const id=favId(),next=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];try{localStorage.setItem(favKey,JSON.stringify(next));fav=next;paintFav()}catch{alert("收藏保存失败，请检查浏览器存储权限")}};
+
+const folderKey="wonder-folders-piano-v1";
+let folders={};try{folders=JSON.parse(localStorage.getItem(folderKey)||"{}")||{}}catch{}
+const folderBar=document.createElement("div");folderBar.className="row";
+function folderAction(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;folderBar.append(b)}
+function saveFolders(next){try{localStorage.setItem(folderKey,JSON.stringify(next));folders=next;paintFav()}catch{alert("收藏夹保存失败")}}
+function folderName(){const n=prompt("收藏夹名称");return n&&n.trim().slice(0,60)}
+folderAction("＋ 新建收藏夹",()=>{const n=folderName();if(n&&!Object.hasOwn(folders,n))saveFolders({...folders,[n]:[]})});
+folderAction("加入当前题",()=>{const scope=get("favScope").value;if(!scope.startsWith("folder:")){alert("请先选择自定义收藏夹");return}const n=scope.slice(7),id=favId();if(!fav.includes(id)){favButton.click();if(!fav.includes(id))return}saveFolders({...folders,[n]:[...new Set([...folders[n],id])]})});
+folderAction("移出当前题",()=>{const scope=get("favScope").value;if(scope.startsWith("folder:")){const n=scope.slice(7);saveFolders({...folders,[n]:folders[n].filter(x=>x!==favId())})}});
+folderAction("重命名",()=>{const scope=get("favScope").value;if(!scope.startsWith("folder:"))return;const old=scope.slice(7),n=folderName();if(!n||Object.hasOwn(folders,n))return;const next={...folders,[n]:folders[old]};delete next[old];saveFolders(next);get("favScope").value="folder:"+n});
+folderAction("删除收藏夹",()=>{const scope=get("favScope").value;if(!scope.startsWith("folder:")||!confirm("删除收藏夹？原题收藏不受影响。"))return;const next={...folders};delete next[scope.slice(7)];saveFolders(next)});
+favPanel.append(folderBar);
+
 function openFav(){const [i,j]=queue[position].split(":").map(Number);const hash="#lesson-"+(i+1)+"/piano";history.replaceState(null,"",hash);render();get("drillSelect").value=String(j);showDrill();paintFav()}
-get("favStart").onclick=()=>{const scope=get("favScope").value;queue=validFav().filter(x=>scope==="all"||x.startsWith(scope+":")).sort((a,b)=>{const [i,j]=a.split(":").map(Number),[k,l]=b.split(":").map(Number);return i-k||j-l});if(!queue.length){get("favProgress").textContent="该范围暂无收藏题";return}if(get("favOrder").value==="random")for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}position=0;session=true;openFav()};
+get("favStart").onclick=()=>{const scope=get("favScope").value;queue=validFav().filter(x=>scope==="all"||(scope.startsWith("folder:")?(folders[scope.slice(7)]||[]).includes(x):x.startsWith(scope+":"))).sort((a,b)=>{const [i,j]=a.split(":").map(Number),[k,l]=b.split(":").map(Number);return i-k||j-l});if(!queue.length){get("favProgress").textContent="该范围暂无收藏题";return}if(get("favOrder").value==="random")for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}position=0;session=true;openFav()};
 get("favPrev").onclick=()=>{if(position>0){position--;openFav()}};
 get("favNext").onclick=()=>{if(position<queue.length-1){position++;openFav()}};
 get("favEnd").onclick=()=>{session=false;paintFav()};
