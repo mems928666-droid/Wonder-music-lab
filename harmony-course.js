@@ -136,6 +136,24 @@ get("drillCheck").onclick=()=>{const d=curriculum[current].drill[+get("drillSele
  get("drillStatus").textContent=msg;get("drillStatus").style.color=correct?"var(--accent)":"var(--ink)";
 };
 
+
+const favKey="wonder-favorites-piano-v1";
+function readFav(){try{return JSON.parse(localStorage.getItem(favKey)||"[]").filter(x=>typeof x==="string")}catch{return []}}
+let fav=readFav(),queue=[],position=0,session=false;
+const favPanel=document.createElement("section");favPanel.innerHTML='<h2>钢琴收藏练习</h2><div class="row"><select id="favScope" aria-label="收藏范围"></select><select id="favOrder"><option value="ordered">顺序练习</option><option value="random">随机练习</option></select><button id="favStart">开始练习</button><button id="favPrev">上一题</button><button id="favNext">下一题</button><button id="favEnd">退出收藏练习</button></div><p id="favProgress" aria-live="polite"></p>';
+drillPanel.before(favPanel);
+const favButton=document.createElement("button");favButton.type="button";get("drillReset").after(favButton);
+function favId(){return current+":"+get("drillSelect").value}
+function validFav(){return fav.filter(id=>{const [i,j]=id.split(":").map(Number);return Number.isInteger(i)&&Number.isInteger(j)&&!!curriculum[i]?.drill[j]})}
+function paintFav(){const scope=get("favScope"),old=scope.value;scope.replaceChildren(new Option("全部钢琴收藏题（"+validFav().length+"）","all"));lessons.forEach((l,i)=>scope.add(new Option("第"+(i+1)+"节 · "+l.title+"（"+validFav().filter(x=>x.startsWith(i+":")).length+"）",String(i))));scope.value=old||"all";favButton.textContent=fav.includes(favId())?"★ 已收藏":"☆ 收藏本题";favButton.setAttribute("aria-pressed",String(fav.includes(favId())));get("favProgress").textContent=session?"收藏练习 "+(position+1)+" / "+queue.length:"选择全部或指定小节的收藏题";get("favPrev").disabled=!session||position===0;get("favNext").disabled=!session||position>=queue.length-1;get("favEnd").disabled=!session;get("favStart").disabled=!validFav().length}
+favButton.onclick=()=>{const id=favId(),next=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];try{localStorage.setItem(favKey,JSON.stringify(next));fav=next;paintFav()}catch{alert("收藏保存失败，请检查浏览器存储权限")}};
+function openFav(){const [i,j]=queue[position].split(":").map(Number);const hash="#lesson-"+(i+1)+"/piano";history.replaceState(null,"",hash);render();get("drillSelect").value=String(j);showDrill();paintFav()}
+get("favStart").onclick=()=>{const scope=get("favScope").value;queue=validFav().filter(x=>scope==="all"||x.startsWith(scope+":")).sort((a,b)=>{const [i,j]=a.split(":").map(Number),[k,l]=b.split(":").map(Number);return i-k||j-l});if(!queue.length){get("favProgress").textContent="该范围暂无收藏题";return}if(get("favOrder").value==="random")for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}position=0;session=true;openFav()};
+get("favPrev").onclick=()=>{if(position>0){position--;openFav()}};
+get("favNext").onclick=()=>{if(position<queue.length-1){position++;openFav()}};
+get("favEnd").onclick=()=>{session=false;paintFav()};
+get("drillSelect").addEventListener("change",()=>{session=false;paintFav()});
+
 const quizItems=Array.from(quizBox.children);
 let current=0,mode="knowledge",stage="course";
 function refreshNav(){
@@ -166,7 +184,7 @@ function render(){
  quizItems.forEach((el,i)=>el.hidden=!l.quiz.includes(i));
  if((old!==current||!render.initialized)&&l.preset){get("type").value=l.preset;chord(true)}
  prev.disabled=current===0;next.textContent=stage==="piano"?"进入本节编曲实操 →":stage==="arrangement"?(current===7?"返回第一节 →":"下一节课程 →"):mode==="knowledge"?"进入本节钢琴练习 →":"进入本节钢琴练习 →";
- refreshNav();render.initialized=true;
+ refreshNav();render.initialized=true;paintFav();
 }
 
 tabs.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>navigate(current,b.dataset.stage==="course"?"knowledge":b.dataset.stage));prev.onclick=()=>{if(current>0)navigate(current-1,mode)};
@@ -174,6 +192,6 @@ next.onclick=()=>stage==="piano"?navigate(current,"arrangement"):stage==="arrang
 quizBox.addEventListener("change",refreshNav);
 const oldReset=get("resetQuiz").onclick;
 get("resetQuiz").onclick=()=>{if(confirm("确定清空所有课程的复习勾选记录？")){oldReset();refreshNav()}};
-window.addEventListener("hashchange",()=>{render();window.scrollTo({top:0,behavior:"instant"})});
+window.addEventListener("hashchange",()=>{session=false;render();window.scrollTo({top:0,behavior:"instant"})});
 save();render();
 })();
